@@ -5,11 +5,16 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\CatalogValue;
 use App\Models\Release;
+use App\Services\ProjectAuthorizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ReleaseController extends Controller
 {
+    public function __construct(protected ProjectAuthorizationService $authz)
+    {
+    }
+
     public function index(Request $request): JsonResponse
     {
         $query = Release::with(['project', 'status', 'owner']);
@@ -37,6 +42,8 @@ class ReleaseController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
+        $this->authz->ensureCanEditProjectId($request->user(), (int) $validated['project_id']);
+
         if (!isset($validated['status_id'])) {
             $validated['status_id'] = CatalogValue::where('category', 'release_status')->where('code', 'in_progress')->value('id');
         }
@@ -49,6 +56,7 @@ class ReleaseController extends Controller
     public function update(Request $request, string $id): JsonResponse
     {
         $release = Release::findOrFail($id);
+        $this->authz->ensureCanEditProjectId($request->user(), (int) $release->project_id);
 
         $validated = $request->validate([
             'project_id' => 'sometimes|required|exists:projects,id',
@@ -62,14 +70,19 @@ class ReleaseController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
+        if (isset($validated['project_id'])) {
+            $this->authz->ensureCanEditProjectId($request->user(), (int) $validated['project_id']);
+        }
+
         $release->update($validated);
 
         return response()->json($release->load(['project', 'status', 'owner']));
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(Request $request, string $id): JsonResponse
     {
         $release = Release::findOrFail($id);
+        $this->authz->ensureCanEditProjectId($request->user(), (int) $release->project_id);
         $release->delete();
 
         return response()->json(['message' => 'Release deleted successfully']);

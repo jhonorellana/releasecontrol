@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface CatalogValue {
   id: number;
@@ -39,6 +40,7 @@ export interface Project {
   owner_person_id?: number;
   status?: CatalogValue;
   owner?: Person;
+  editors?: Person[];
   modules?: Module[];
   project_environments?: any[];
 }
@@ -178,11 +180,25 @@ export interface AuditEvent {
   occurred_at: string;
 }
 
+export interface UserAccount {
+  id: number;
+  person_id: number | null;
+  name: string;
+  email: string;
+  role: 'admin' | 'lead' | 'viewer';
+  must_change_password: boolean;
+  is_active: boolean;
+  last_login_at?: string | null;
+  created_at?: string | null;
+  person?: Person | null;
+  led_projects?: { id: number; name: string; code: string }[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
-  private apiUrl = 'http://127.0.0.1:8001/api';
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
@@ -330,5 +346,24 @@ export class ApiService {
   getAuditEvents(entityId?: number): Observable<AuditEvent[]> {
     const url = entityId ? `${this.apiUrl}/audit-events?entity_id=${entityId}` : `${this.apiUrl}/audit-events`;
     return this.http.get<AuditEvent[]>(url);
+  }
+
+  // User Accounts (Admin Only)
+  getUsers(): Observable<UserAccount[]> {
+    return this.http.get<UserAccount[]>(`${this.apiUrl}/users`);
+  }
+
+  createUser(data: any): Observable<UserAccount> {
+    return this.http.post<UserAccount>(`${this.apiUrl}/users`, data);
+  }
+
+  updateUser(id: number, data: any): Observable<UserAccount> {
+    return this.http.put<UserAccount>(`${this.apiUrl}/users/${id}`, data);
+  }
+
+  resetUserPassword(id: number, temporaryPassword: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/users/${id}/reset-password`, {
+      temporary_password: temporaryPassword
+    });
   }
 }

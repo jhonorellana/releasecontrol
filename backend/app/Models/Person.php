@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Person extends Model
@@ -14,4 +16,15 @@ class Person extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class, 'person_id');
+    }
+
+    public function editableProjects(): BelongsToMany
+    {
+        return $this->belongsToMany(Project::class, 'project_editors', 'person_id', 'project_id')
+            ->withTimestamps();
+    }
 }

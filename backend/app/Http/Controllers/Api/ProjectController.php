@@ -18,6 +18,7 @@ class ProjectController extends Controller
         $projects = Project::with([
             'status',
             'owner',
+            'editors',
             'modules',
             'projectEnvironments.environment'
         ])->get();
@@ -30,6 +31,7 @@ class ProjectController extends Controller
         $project = Project::with([
             'status',
             'owner',
+            'editors',
             'modules',
             'releases',
             'projectEnvironments.environment'
@@ -46,14 +48,23 @@ class ProjectController extends Controller
             'description' => 'nullable|string',
             'status_id' => 'nullable|exists:catalog_values,id',
             'owner_person_id' => 'nullable|exists:people,id',
+            'editor_person_ids' => 'nullable|array',
+            'editor_person_ids.*' => 'integer|exists:people,id',
         ]);
+
+        $editorIds = array_values(array_unique(array_map('intval', $validated['editor_person_ids'] ?? [])));
+        unset($validated['editor_person_ids']);
 
         if (!isset($validated['status_id'])) {
             $validated['status_id'] = CatalogValue::where('category', 'project_status')->where('code', 'active')->value('id');
         }
 
-        $project = DB::transaction(function () use ($validated) {
+        $project = DB::transaction(function () use ($validated, $editorIds) {
             $proj = Project::create($validated);
+
+            if (!empty($editorIds)) {
+                $proj->editors()->sync($editorIds);
+            }
 
             // Initialize default project environments (MOJA, TATU, SITA, PROD)
             $environments = Environment::orderBy('default_sequence')->get();
@@ -70,7 +81,7 @@ class ProjectController extends Controller
             return $proj;
         });
 
-        return response()->json($project->load(['status', 'owner', 'projectEnvironments.environment']), 201);
+        return response()->json($project->load(['status', 'owner', 'editors', 'projectEnvironments.environment']), 201);
     }
 
     public function update(Request $request, string $id): JsonResponse
@@ -83,11 +94,23 @@ class ProjectController extends Controller
             'description' => 'nullable|string',
             'status_id' => 'sometimes|required|exists:catalog_values,id',
             'owner_person_id' => 'nullable|exists:people,id',
+            'editor_person_ids' => 'sometimes|nullable|array',
+            'editor_person_ids.*' => 'integer|exists:people,id',
         ]);
 
-        $project->update($validated);
+        $hasEditors = array_key_exists('editor_person_ids', $validated);
+        $editorIds = array_values(array_unique(array_map('intval', $validated['editor_person_ids'] ?? [])));
+        unset($validated['editor_person_ids']);
 
-        return response()->json($project->load(['status', 'owner', 'projectEnvironments.environment']));
+        DB::transaction(function () use ($project, $validated, $hasEditors, $editorIds) {
+            $project->update($validated);
+
+            if ($hasEditors) {
+                $project->editors()->sync($editorIds);
+            }
+        });
+
+        return response()->json($project->load(['status', 'owner', 'editors', 'projectEnvironments.environment']));
     }
 
     public function destroy(string $id): JsonResponse

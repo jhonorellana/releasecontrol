@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditEvent;
 use App\Models\ClientActivation;
 use App\Models\ReleaseItem;
+use App\Services\ProjectAuthorizationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,9 +14,14 @@ use Illuminate\Support\Facades\DB;
 
 class ClientActivationController extends Controller
 {
+    public function __construct(protected ProjectAuthorizationService $authz)
+    {
+    }
+
     public function updateActivation(Request $request, string $itemId): JsonResponse
     {
-        $item = ReleaseItem::findOrFail($itemId);
+        $item = ReleaseItem::with('module')->findOrFail($itemId);
+        $this->authz->ensureCanEditReleaseItem($request->user(), $item);
 
         $validated = $request->validate([
             'status_id' => 'required|exists:catalog_values,id',
@@ -29,7 +35,9 @@ class ClientActivationController extends Controller
             'actor_name' => 'nullable|string|max:150',
         ]);
 
-        $activation = DB::transaction(function () use ($item, $validated) {
+        $actor = $request->user();
+
+        $activation = DB::transaction(function () use ($item, $validated, $actor) {
             $now = Carbon::now();
 
             $existing = ClientActivation::where('release_item_id', $item->id)->first();
@@ -76,8 +84,8 @@ class ClientActivationController extends Controller
                 'context' => [
                     'notes' => $validated['notes'] ?? null,
                 ],
-                'actor_person_id' => null,
-                'actor_name' => $validated['actor_name'] ?? 'Jhon',
+                'actor_person_id' => $actor->person_id,
+                'actor_name' => $actor->name,
                 'occurred_at' => $now,
                 'created_at' => $now,
             ]);

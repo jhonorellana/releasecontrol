@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, ReleaseItem, CatalogValue, Person, Project, Module } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { FilterStateService } from '../../core/services/filter-state.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-activation',
@@ -30,6 +31,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
             <label class="filter-label">PROJECT:</label>
             <select class="filter-select" [(ngModel)]="filterProject" (change)="onProjectChange()">
               <option value="all">All Projects</option>
+              <option value="mine" *ngIf="authService.isLead()">My Projects</option>
               <option *ngFor="let p of projectsList" [value]="p.name">{{ p.name }}</option>
             </select>
           </div>
@@ -96,9 +98,10 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                 <td>{{ item.client_activation?.scope_description || '—' }}</td>
                 <td>{{ item.client_activation?.confirmed_by_person?.display_name || item.client_activation?.confirmed_by_text || '—' }}</td>
                 <td>
-                  <button class="btn btn-action" (click)="openActivationModal(item)">
+                  <button *ngIf="canEditItem(item)" class="btn btn-action" (click)="openActivationModal(item)">
                     Update Activation
                   </button>
+                  <span *ngIf="!canEditItem(item)" class="ro-pill">Read-only</span>
                 </td>
               </tr>
             </tbody>
@@ -170,6 +173,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
     .activation-page { display: flex; flex-direction: column; gap: 1.5rem; }
     .page-title { font-size: 1.75rem; font-weight: 700; color: #FFF; }
     .page-subtitle { color: var(--text-muted); font-size: 0.9rem; }
+    .ro-pill { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; background: rgba(148, 163, 184, 0.15); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.3); }
 
     /* Filter Toolbar */
     .filter-toolbar {
@@ -244,8 +248,14 @@ export class ActivationComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     private toastService: ToastService,
-    private filterStateService: FilterStateService
+    private filterStateService: FilterStateService,
+    public authService: AuthService
   ) {}
+
+  canEditItem(item: ReleaseItem): boolean {
+    const projectId = item.project?.id || item.module?.project_id;
+    return this.authService.canEditProjectId(projectId);
+  }
 
   ngOnInit(): void {
     this.restoreFilterState();
@@ -357,7 +367,9 @@ export class ActivationComponent implements OnInit {
       list = list.filter(i => i.title.toLowerCase().includes(q) || (i.client_activation?.scope_description && i.client_activation.scope_description.toLowerCase().includes(q)));
     }
 
-    if (this.filterProject !== 'all') {
+    if (this.filterProject === 'mine') {
+      list = list.filter(i => this.canEditItem(i));
+    } else if (this.filterProject !== 'all') {
       list = list.filter(i => i.project?.name === this.filterProject || i.module?.project?.name === this.filterProject);
     }
 

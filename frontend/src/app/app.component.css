@@ -94,6 +94,10 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
+.user-menu-wrapper {
+  position: relative;
+}
+
 .user-pill {
   display: flex;
   align-items: center;
@@ -102,6 +106,12 @@
   background: var(--bg-surface);
   border: 1px solid var(--bg-surface-border);
   border-radius: 9999px;
+  cursor: pointer;
+  color: var(--text-main);
+}
+
+.user-pill:hover {
+  border-color: rgba(99, 102, 241, 0.5);
 }
 
 .user-avatar {
@@ -117,10 +127,84 @@
   justify-content: center;
 }
 
+.avatar-admin { background: #6366F1; }
+.avatar-lead { background: #10B981; }
+.avatar-viewer { background: #64748B; }
+
+.user-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .user-name {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-main);
+}
+
+.user-role-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.role-admin { background: rgba(99, 102, 241, 0.2); color: #A5B4FC; }
+.role-lead { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
+.role-viewer { background: rgba(148, 163, 184, 0.2); color: #CBD5E1; }
+
+.caret {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.user-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  min-width: 220px;
+  background: rgba(15, 23, 42, 0.98);
+  border: 1px solid var(--bg-surface-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  padding: 0.4rem;
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.dropdown-email {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--bg-surface-border);
+  margin-bottom: 0.2rem;
+  word-break: break-all;
+}
+
+.dropdown-item {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dropdown-danger {
+  color: #FCA5A5;
 }
 
 .app-main {

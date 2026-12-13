@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: 127.0.0.1
--- Tiempo de generación: 30-09-2026 a las 17:05:57
+-- Tiempo de generación: 13-12-2026 a las 16:39:58
 -- Versión del servidor: 10.4.28-MariaDB
 -- Versión de PHP: 8.2.4
 
@@ -20,6 +20,7 @@ SET time_zone = "+00:00";
 --
 -- Base de datos: `release_control_db`
 --
+DROP DATABASE IF EXISTS `release_control_db`;
 CREATE DATABASE IF NOT EXISTS `release_control_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE `release_control_db`;
 
@@ -301,16 +302,12 @@ INSERT INTO `audit_events` (`id`, `entity_type`, `entity_id`, `event_type`, `cha
 (226, 'client_activation', 21, 'client_activation_changed', '{\"old_status_id\":37,\"new_status_id\":37,\"scope_type\":\"global\",\"source_summary\":\"Item initial creation\"}', '{\"notes\":null}', NULL, 'Jhon', '2026-09-16 16:20:26.000000', '2026-09-16 16:20:26.000000'),
 (227, 'client_activation', 17, 'client_activation_changed', '{\"old_status_id\":35,\"new_status_id\":35,\"scope_type\":\"off\",\"source_summary\":\"Item initial creation\"}', '{\"notes\":null}', NULL, 'Jhon', '2026-09-16 16:20:40.000000', '2026-09-16 16:20:40.000000'),
 (228, 'client_activation', 18, 'client_activation_changed', '{\"old_status_id\":35,\"new_status_id\":35,\"scope_type\":\"off\",\"source_summary\":\"we are waiting for Sync\"}', '{\"notes\":null}', NULL, 'Jhon', '2026-09-16 16:20:49.000000', '2026-09-16 16:20:49.000000'),
-(229, 'follow_up', 1, 'follow_up_updated', '{\"old_status_id\":41,\"new_status_id\":41,\"action\":\"Start testing - Ticket RPS-298\"}', '{\"outcome\":null}', NULL, 'Jhon', '2026-09-23 19:40:10.000000', '2026-09-23 19:40:10.000000'),
-(230, 'release_item', 2, 'environment_state_changed', '{\"project_environment_id\":\"3\",\"old_status_id\":52,\"new_status_id\":24,\"source_summary\":\"Reconstructed baseline from 2026-08-07 meeting with Ximena\"}', '{\"notes\":null}', NULL, 'Jhon', '2026-09-23 20:12:57.000000', '2026-09-23 20:12:57.000000'),
-(231, 'release_item', 2, 'environment_state_changed', '{\"project_environment_id\":\"3\",\"old_status_id\":24,\"new_status_id\":52,\"source_summary\":\"Reconstructed baseline from 2026-08-07 meeting with Ximena\"}', '{\"notes\":null}', NULL, 'Jhon', '2026-09-23 20:13:05.000000', '2026-09-23 20:13:05.000000'),
-(232, 'follow_up', 44, 'follow_up_updated', '{\"old_status_id\":38,\"new_status_id\":38,\"action\":\"Pending solve fix - Ricardo Haro\"}', '{\"outcome\":null}', NULL, 'Jhon', '2026-09-23 20:13:35.000000', '2026-09-23 20:13:35.000000'),
-(233, 'release_item', 1, 'environment_state_changed', '{\"project_environment_id\":\"1\",\"old_status_id\":52,\"new_status_id\":52,\"source_summary\":\"Reconstructed baseline from 2026-08-07 meeting with Ximena\"}', '{\"notes\":null}', NULL, 'Jhon', '2026-09-23 20:40:03.000000', '2026-09-23 20:40:03.000000'),
-(234, 'release_item', 1, 'environment_state_changed', '{\"project_environment_id\":\"2\",\"old_status_id\":30,\"new_status_id\":52,\"source_summary\":\"It was confirmed by Ricahr Fumachi\"}', '{\"notes\":\"wasfasdfa\"}', NULL, 'Jhon', '2026-09-23 20:40:47.000000', '2026-09-23 20:40:47.000000'),
-(235, 'release_item', 1, 'environment_state_changed', '{\"project_environment_id\":\"3\",\"old_status_id\":24,\"new_status_id\":29,\"source_summary\":\"asfdsadf\"}', '{\"notes\":null}', NULL, 'Jhon', '2026-09-23 20:41:15.000000', '2026-09-23 20:41:15.000000'),
-(236, 'follow_up', 27, 'follow_up_updated', '{\"old_status_id\":38,\"new_status_id\":41,\"action\":\"include RPS-298 in next deployment to SITA\"}', '{\"outcome\":null}', NULL, 'Jhon', '2026-09-23 20:42:15.000000', '2026-09-23 20:42:15.000000'),
-(237, 'follow_up', 50, 'follow_up_updated', '{\"old_status_id\":38,\"new_status_id\":38,\"action\":\"New activity\"}', '{\"outcome\":null}', NULL, 'Jhon', '2026-09-23 20:42:37.000000', '2026-09-23 20:42:37.000000'),
-(238, 'client_activation', 3, 'client_activation_changed', '{\"old_status_id\":35,\"new_status_id\":51,\"scope_type\":\"selective\",\"source_summary\":\"2026-08-18 release status review\"}', '{\"notes\":null}', NULL, 'Jhon', '2026-09-23 20:44:44.000000', '2026-09-23 20:44:44.000000');
+(229, 'follow_up', 19, 'follow_up_updated', '{\"old_status_id\":38,\"new_status_id\":38,\"action\":\"Wait for Payrun History released to clients a\"}', '{\"outcome\":null}', NULL, 'Jhon', '2026-12-09 19:39:48.000000', '2026-12-09 19:39:48.000000'),
+(247, 'user', 1, 'user_logged_in', '{\"email\":\"jhon.orellana@paymentevolution.com\",\"role\":\"admin\"}', '{\"ip\":\"127.0.0.1\"}', 1, 'Jhon', '2026-12-12 16:31:07.000000', '2026-12-12 16:31:07.000000'),
+(248, 'user', 1, 'user_logged_in', '{\"email\":\"jhon.orellana@paymentevolution.com\",\"role\":\"admin\"}', '{\"ip\":\"127.0.0.1\"}', 1, 'Jhon', '2026-12-12 16:36:46.000000', '2026-12-12 16:36:46.000000'),
+(249, 'user', 1, 'password_changed', '{\"must_change_password\":false}', '{\"ip\":\"127.0.0.1\"}', 1, 'Jhon', '2026-12-12 21:56:09.000000', '2026-12-12 21:56:09.000000'),
+(250, 'user', 1, 'user_logged_in', '{\"email\":\"jhon.orellana@paymentevolution.com\",\"role\":\"admin\"}', '{\"ip\":\"127.0.0.1\"}', 1, 'Jhon', '2026-12-13 00:37:50.000000', '2026-12-13 00:37:50.000000'),
+(251, 'user', 1, 'user_logged_in', '{\"email\":\"jhon.orellana@paymentevolution.com\",\"role\":\"admin\"}', '{\"ip\":\"127.0.0.1\"}', 1, 'Jhon', '2026-12-13 15:34:06.000000', '2026-12-13 15:34:06.000000');
 
 -- --------------------------------------------------------
 
@@ -421,7 +418,7 @@ CREATE TABLE `client_activations` (
 INSERT INTO `client_activations` (`id`, `release_item_id`, `status_id`, `scope_type`, `scope_description`, `activated_at`, `verified_at`, `confirmed_by_person_id`, `confirmed_by_text`, `source_summary`, `notes`, `created_at`, `updated_at`) VALUES
 (1, 1, 33, 'not_applicable', NULL, NULL, '2026-08-07 10:00:00.000000', 2, NULL, '2026-08-07 release status review', NULL, '2026-08-15 12:00:00.000000', '2026-08-15 12:00:00.000000'),
 (2, 2, 49, 'selective', 'Usage in production needs confirmation with Ameet', NULL, '2026-09-10 00:19:09.000000', 3, NULL, '2026-08-17 release status review with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-09-10 00:19:09.000000'),
-(3, 3, 51, 'selective', 'Usage in production needs confirmation with Ameet', NULL, '2026-09-23 20:44:44.000000', 3, NULL, '2026-08-18 release status review', NULL, '2026-08-15 12:00:00.000000', '2026-09-23 20:44:44.000000'),
+(3, 3, 35, 'selective', 'Usage in production needs confirmation with Ameet', NULL, '2026-08-24 03:35:14.000000', 3, NULL, '2026-08-18 release status review', NULL, '2026-08-15 12:00:00.000000', '2026-08-24 03:35:14.000000'),
 (4, 4, 33, 'not_applicable', NULL, NULL, '2026-08-07 10:00:00.000000', 2, NULL, '2026-08-07 release status review', NULL, '2026-08-15 12:00:00.000000', '2026-08-15 12:00:00.000000'),
 (5, 5, 33, 'not_applicable', NULL, NULL, '2026-08-07 10:00:00.000000', 2, NULL, '2026-08-07 release status review', NULL, '2026-08-15 12:00:00.000000', '2026-08-15 12:00:00.000000'),
 (6, 6, 33, 'not_applicable', NULL, NULL, '2026-08-07 10:00:00.000000', 2, NULL, '2026-08-07 release status review', NULL, '2026-08-15 12:00:00.000000', '2026-08-15 12:00:00.000000'),
@@ -523,7 +520,7 @@ CREATE TABLE `follow_ups` (
 --
 
 INSERT INTO `follow_ups` (`id`, `release_item_id`, `action`, `status_id`, `priority_id`, `owner_person_id`, `contact_person_id`, `due_date`, `is_blocker`, `notes`, `outcome`, `completed_at`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 1, 'Start testing - Ticket RPS-298', 41, 21, 1, 2, '2026-09-25', 0, 'Start testing', NULL, '2026-08-28 23:17:09.000000', '2026-08-15 12:00:00.000000', '2026-09-23 19:40:10.000000', NULL),
+(1, 1, 'Start testing - Ticket RPS-298', 41, 21, 1, 2, '2026-08-21', 0, 'Start testing', NULL, '2026-08-28 23:17:09.000000', '2026-08-15 12:00:00.000000', '2026-08-28 23:17:09.000000', NULL),
 (2, 2, 'Confirm availability date, enabled plans and companies with Ameet', 41, 21, 1, 3, '2026-08-21', 0, 'Action required for baseline advancement', NULL, '2026-08-24 03:36:53.000000', '2026-08-15 12:00:00.000000', '2026-08-24 03:36:53.000000', NULL),
 (3, 3, 'Confirm production version and client availability with Ameet', 41, 21, 1, 3, '2026-08-21', 0, 'Action required for baseline advancement', NULL, '2026-08-24 03:37:52.000000', '2026-08-15 12:00:00.000000', '2026-08-24 03:37:52.000000', NULL),
 (4, 4, 'Confirm with Ameet to deploy on SITA', 41, 21, 1, 7, '2026-08-21', 0, 'Confirm with Ameet to deploy on SITA', NULL, '2026-08-24 04:01:39.000000', '2026-08-15 12:00:00.000000', '2026-08-24 04:01:39.000000', NULL),
@@ -541,7 +538,7 @@ INSERT INTO `follow_ups` (`id`, `release_item_id`, `action`, `status_id`, `prior
 (16, 19, 'Deploy on TATU new develpment related to payslips Sync', 41, 21, 8, NULL, '2026-08-18', 0, NULL, NULL, '2026-08-31 20:37:23.000000', '2026-08-18 14:06:38.000000', '2026-08-31 20:37:23.000000', NULL),
 (17, 20, 'Continue development', 38, 23, 8, NULL, '2026-08-18', 0, NULL, NULL, NULL, '2026-08-18 14:07:07.000000', '2026-08-24 03:53:04.000000', NULL),
 (18, 2, 'Contact Warren and coordinate release to Growth', 41, 21, 1, NULL, '2026-08-18', 0, NULL, NULL, '2026-09-11 12:15:51.000000', '2026-08-18 15:06:20.000000', '2026-09-11 12:15:51.000000', NULL),
-(19, 3, 'Wait for Payrun History released to clients', 38, 23, 1, NULL, '2026-10-15', 0, 'ePay Report should be deployed two weeks after Payrun History', NULL, NULL, '2026-08-18 15:07:04.000000', '2026-09-11 12:16:20.000000', NULL),
+(19, 3, 'Wait for Payrun History released to clients a', 38, 23, 1, NULL, '2026-10-15', 0, 'ePay Report should be deployed two weeks after Payrun History', NULL, NULL, '2026-08-18 15:07:04.000000', '2026-12-09 19:39:48.000000', NULL),
 (20, 17, 'Wait for Twine - SQL Sync features', 38, 21, 8, NULL, '2026-09-18', 0, NULL, NULL, NULL, '2026-08-18 15:21:18.000000', '2026-09-01 14:02:52.000000', NULL),
 (21, 18, 'Wait for Twine - SQL Sync features', 38, 21, 8, NULL, '2026-09-18', 0, NULL, NULL, NULL, '2026-08-18 15:21:25.000000', '2026-09-01 14:03:17.000000', NULL),
 (22, 2, 'Review results in production', 38, 22, 2, NULL, '2026-09-18', 0, NULL, NULL, NULL, '2026-08-24 03:56:58.000000', '2026-09-11 12:21:52.000000', NULL),
@@ -549,7 +546,7 @@ INSERT INTO `follow_ups` (`id`, `release_item_id`, `action`, `status_id`, `prior
 (24, 4, 'AdminAPI endpoint can be deployed on production', 38, 20, 8, NULL, '2026-09-18', 0, NULL, NULL, NULL, '2026-08-24 04:00:43.000000', '2026-09-11 12:23:58.000000', NULL),
 (25, 4, 'Reports can be deployed in production after endpoint', 38, 23, 6, NULL, '2026-10-01', 0, NULL, NULL, NULL, '2026-08-24 04:02:25.000000', '2026-09-11 12:18:11.000000', NULL),
 (26, 4, 'If Reports was tested in TATU it could be releases in PROD. Coordinate with Himani to do it during next release to PROD', 38, 21, 6, NULL, '2026-09-15', 0, NULL, NULL, NULL, '2026-08-24 04:05:54.000000', '2026-09-11 12:18:30.000000', NULL),
-(27, 1, 'include RPS-298 in next deployment to SITA', 41, 21, 4, NULL, '2026-09-15', 0, NULL, NULL, '2026-09-23 20:42:15.000000', '2026-08-28 23:19:58.000000', '2026-09-23 20:42:15.000000', NULL),
+(27, 1, 'include RPS-298 in next deployment to SITA', 38, 21, 4, NULL, '2026-09-15', 0, NULL, NULL, NULL, '2026-08-28 23:19:58.000000', '2026-09-11 12:18:44.000000', NULL),
 (28, 10, 'Third email development', 41, 21, 8, NULL, '2026-08-28', 0, NULL, NULL, '2026-09-09 23:49:04.000000', '2026-08-28 23:32:51.000000', '2026-09-09 23:49:04.000000', NULL),
 (29, 13, 'Add new tickets according feedback received during demo 2026-08-31', 41, 21, 1, NULL, '2026-08-31', 0, NULL, NULL, '2026-09-10 00:00:36.000000', '2026-08-31 20:33:41.000000', '2026-09-10 00:00:36.000000', NULL),
 (30, 14, 'Include this feature during next DEMO', 41, 21, 1, NULL, '2026-08-31', 0, NULL, NULL, '2026-09-10 00:01:38.000000', '2026-08-31 20:35:51.000000', '2026-09-10 00:01:38.000000', NULL),
@@ -566,13 +563,12 @@ INSERT INTO `follow_ups` (`id`, `release_item_id`, `action`, `status_id`, `prior
 (41, 19, 'Sign-off from QA', 38, 21, 8, NULL, '2026-09-15', 0, NULL, NULL, NULL, '2026-09-11 14:05:11.000000', '2026-09-11 14:15:48.000000', NULL),
 (42, 10, 'Finalize Testing', 38, 21, 8, NULL, '2026-09-15', 0, NULL, NULL, NULL, '2026-09-11 14:06:26.000000', '2026-09-11 14:06:26.000000', NULL),
 (43, 6, 'Wait for ADMNAPI-1021 deployment in production', 38, 21, 6, NULL, '2026-09-11', 0, NULL, NULL, NULL, '2026-09-11 14:23:48.000000', '2026-09-11 14:23:48.000000', NULL),
-(44, 2, 'Pending solve fix - Ricardo Haro', 38, 21, 4, NULL, '2026-09-25', 0, NULL, NULL, NULL, '2026-09-11 14:40:49.000000', '2026-09-23 20:13:35.000000', NULL),
+(44, 2, 'Pending solve fix - Ricardo Haro', 38, 21, 4, NULL, '2026-09-11', 0, NULL, NULL, NULL, '2026-09-11 14:40:49.000000', '2026-09-11 14:40:49.000000', NULL),
 (45, 2, 'Pending solve fix - Ricardo Haro', 41, 21, 4, NULL, '2026-09-11', 0, NULL, NULL, '2026-09-11 14:52:41.000000', '2026-09-11 14:41:10.000000', '2026-09-11 14:52:41.000000', NULL),
 (46, 4, 'Evolv should be updated in SITA', 38, 21, 6, NULL, '2026-09-17', 0, NULL, NULL, NULL, '2026-09-11 14:42:13.000000', '2026-09-11 14:42:45.000000', NULL),
 (47, 5, 'Fix issues assigned to Felipe - RPS 347', 38, 21, 12, NULL, '2026-09-11', 0, NULL, NULL, NULL, '2026-09-11 14:44:29.000000', '2026-09-11 14:44:29.000000', NULL),
 (48, 6, 'Fix issues raised by Ricardo Fumachi & Andrea', 42, 21, 6, NULL, '2026-09-16', 0, NULL, NULL, NULL, '2026-09-11 14:47:01.000000', '2026-09-11 14:53:11.000000', NULL),
-(49, 7, 'Fix issues raised by Ricardo Fumachi & Andrea', 38, 21, 2, NULL, '2026-09-16', 0, NULL, NULL, NULL, '2026-09-11 14:48:45.000000', '2026-09-11 14:48:45.000000', NULL),
-(50, 1, 'New activity', 38, 21, 14, NULL, '2026-09-23', 0, 'assaf', NULL, NULL, '2026-09-23 20:42:01.000000', '2026-09-23 20:42:37.000000', NULL);
+(49, 7, 'Fix issues raised by Ricardo Fumachi & Andrea', 38, 21, 2, NULL, '2026-09-16', 0, NULL, NULL, NULL, '2026-09-11 14:48:45.000000', '2026-09-11 14:48:45.000000', NULL);
 
 -- --------------------------------------------------------
 
@@ -609,7 +605,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (15, '2026_08_15_000014_create_app_settings_table', 1),
 (16, '2026_08_17_000001_drop_next_action_from_release_items_table', 2),
 (17, '2026_08_17_000002_drop_project_id_from_release_items_table', 3),
-(18, '2026_08_17_000003_cleanup_and_unique_release_item_environment_states', 4);
+(18, '2026_08_17_000003_cleanup_and_unique_release_item_environment_states', 4),
+(19, '2026_12_11_000001_create_users_table', 5);
 
 -- --------------------------------------------------------
 
@@ -713,6 +710,16 @@ CREATE TABLE `personal_access_tokens` (
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `personal_access_tokens`
+--
+
+INSERT INTO `personal_access_tokens` (`id`, `tokenable_type`, `tokenable_id`, `name`, `token`, `abilities`, `last_used_at`, `expires_at`, `created_at`, `updated_at`) VALUES
+(4, 'App\\Models\\User', 1, 'spa-web', '844bf4ac2d01ac785200892d25d0f626d347cb8638291ebebc873533883cf9c3', '[\"*\"]', NULL, NULL, '2026-12-12 21:31:08', '2026-12-12 21:31:08'),
+(5, 'App\\Models\\User', 1, 'spa-web', '523430d2b40c5a086ecd5e471895a7005c3071506953869fcc79eea6099155b9', '[\"*\"]', '2026-12-13 05:34:16', NULL, '2026-12-12 21:36:46', '2026-12-13 05:34:16'),
+(6, 'App\\Models\\User', 1, 'spa-web', '89aa22a08793c281059e6a837aab39fb92df144a884c90e02ecf753bd0999dd6', '[\"*\"]', '2026-12-13 05:37:50', NULL, '2026-12-13 05:37:50', '2026-12-13 05:37:50'),
+(7, 'App\\Models\\User', 1, 'spa-web', 'a099f9d743e8fbc495a731a814749f9079387dfd3e6e5f13c3b2541153ce808f', '[\"*\"]', '2026-12-13 20:34:07', NULL, '2026-12-13 20:34:06', '2026-12-13 20:34:07');
 
 -- --------------------------------------------------------
 
@@ -905,13 +912,13 @@ CREATE TABLE `release_item_environment_states` (
 --
 
 INSERT INTO `release_item_environment_states` (`id`, `project_id`, `release_item_id`, `project_environment_id`, `status_id`, `status_changed_at`, `verified_at`, `confirmed_by_person_id`, `confirmed_by_text`, `source_summary`, `notes`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, 1, 52, '2026-09-23 20:40:03.000000', '2026-09-23 20:40:03.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-09-23 20:40:04.000000'),
-(2, 1, 1, 2, 52, '2026-09-23 20:40:47.000000', '2026-09-23 20:40:47.000000', 5, NULL, 'It was confirmed by Ricahr Fumachi', 'wasfasdfa', '2026-08-15 12:00:00.000000', '2026-09-23 20:40:47.000000'),
-(3, 1, 1, 3, 29, '2026-09-23 20:41:15.000000', '2026-09-23 20:41:15.000000', 1, NULL, 'asfdsadf', NULL, '2026-08-15 12:00:00.000000', '2026-09-23 20:41:15.000000'),
+(1, 1, 1, 1, 52, '2026-08-17 19:54:34.000000', '2026-08-17 19:54:34.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-17 19:54:34.000000'),
+(2, 1, 1, 2, 30, '2026-08-28 23:15:55.000000', '2026-08-28 23:15:55.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-28 23:15:55.000000'),
+(3, 1, 1, 3, 24, '2026-08-07 10:00:00.000000', '2026-08-07 10:00:00.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-15 12:00:00.000000'),
 (4, 1, 1, 4, 24, '2026-08-07 10:00:00.000000', '2026-08-07 10:00:00.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-15 12:00:00.000000'),
 (5, 1, 2, 1, 52, '2026-08-17 19:54:57.000000', '2026-08-17 19:54:57.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-17 19:54:57.000000'),
 (6, 1, 2, 2, 52, '2026-08-17 19:55:04.000000', '2026-08-17 19:55:04.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-17 19:55:04.000000'),
-(7, 1, 2, 3, 52, '2026-09-23 20:13:05.000000', '2026-09-23 20:13:05.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-09-23 20:13:05.000000'),
+(7, 1, 2, 3, 52, '2026-08-17 19:55:12.000000', '2026-08-17 19:55:12.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-17 19:55:12.000000'),
 (8, 1, 2, 4, 28, '2026-08-07 10:00:00.000000', '2026-08-07 10:00:00.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-15 12:00:00.000000'),
 (9, 1, 3, 1, 52, '2026-08-17 19:59:05.000000', '2026-08-17 19:59:05.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-17 19:59:05.000000'),
 (10, 1, 3, 2, 52, '2026-08-17 19:59:10.000000', '2026-08-17 19:59:10.000000', 2, NULL, 'Reconstructed baseline from 2026-08-07 meeting with Ximena', NULL, '2026-08-15 12:00:00.000000', '2026-08-17 19:59:10.000000'),
@@ -997,6 +1004,36 @@ INSERT INTO `release_item_environment_states` (`id`, `project_id`, `release_item
 (102, 3, 23, 10, 24, '2026-09-10 00:10:47.000000', '2026-09-10 00:10:47.000000', NULL, 'Initial Creation', 'Item initial creation', NULL, '2026-09-10 00:10:47.000000', '2026-09-10 00:10:47.000000'),
 (103, 3, 23, 11, 24, '2026-09-10 00:10:47.000000', '2026-09-10 00:10:47.000000', NULL, 'Initial Creation', 'Item initial creation', NULL, '2026-09-10 00:10:47.000000', '2026-09-10 00:10:47.000000'),
 (104, 3, 23, 12, 24, '2026-09-10 00:10:47.000000', '2026-09-10 00:10:47.000000', NULL, 'Initial Creation', 'Item initial creation', NULL, '2026-09-10 00:10:47.000000', '2026-09-10 00:10:47.000000');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `users`
+--
+
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users` (
+  `id` bigint(20) UNSIGNED NOT NULL,
+  `person_id` bigint(20) UNSIGNED DEFAULT NULL,
+  `name` varchar(150) NOT NULL,
+  `email` varchar(190) NOT NULL,
+  `password` varchar(255) DEFAULT NULL,
+  `role` varchar(30) NOT NULL DEFAULT 'viewer',
+  `must_change_password` tinyint(1) NOT NULL DEFAULT 1,
+  `is_active` tinyint(1) NOT NULL DEFAULT 1,
+  `microsoft_oid` varchar(100) DEFAULT NULL,
+  `last_login_at` datetime(6) DEFAULT NULL,
+  `remember_token` varchar(100) DEFAULT NULL,
+  `created_at` datetime(6) DEFAULT NULL,
+  `updated_at` datetime(6) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Volcado de datos para la tabla `users`
+--
+
+INSERT INTO `users` (`id`, `person_id`, `name`, `email`, `password`, `role`, `must_change_password`, `is_active`, `microsoft_oid`, `last_login_at`, `remember_token`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Jhon', 'jhon.orellana@paymentevolution.com', '$2y$12$5N.CHFnTS03TumcUDkSOgeiY1Y6gWp.IW090NdfayIgy8b0TPBfTK', 'admin', 0, 1, NULL, '2026-12-13 15:34:06.000000', NULL, '2026-12-11 22:06:17.000000', '2026-12-13 15:34:06.000000');
 
 --
 -- Índices para tablas volcadas
@@ -1150,6 +1187,16 @@ ALTER TABLE `release_item_environment_states`
   ADD KEY `status_ver_idx` (`status_id`,`verified_at`);
 
 --
+-- Indices de la tabla `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `users_email_unique` (`email`),
+  ADD UNIQUE KEY `users_person_id_unique` (`person_id`),
+  ADD UNIQUE KEY `users_microsoft_oid_unique` (`microsoft_oid`),
+  ADD KEY `users_role_is_active_index` (`role`,`is_active`);
+
+--
 -- AUTO_INCREMENT de las tablas volcadas
 --
 
@@ -1157,7 +1204,7 @@ ALTER TABLE `release_item_environment_states`
 -- AUTO_INCREMENT de la tabla `audit_events`
 --
 ALTER TABLE `audit_events`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=239;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=252;
 
 --
 -- AUTO_INCREMENT de la tabla `catalog_values`
@@ -1169,7 +1216,7 @@ ALTER TABLE `catalog_values`
 -- AUTO_INCREMENT de la tabla `client_activations`
 --
 ALTER TABLE `client_activations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
 
 --
 -- AUTO_INCREMENT de la tabla `environments`
@@ -1187,61 +1234,67 @@ ALTER TABLE `evidences`
 -- AUTO_INCREMENT de la tabla `follow_ups`
 --
 ALTER TABLE `follow_ups`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=51;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=53;
 
 --
 -- AUTO_INCREMENT de la tabla `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=20;
 
 --
 -- AUTO_INCREMENT de la tabla `modules`
 --
 ALTER TABLE `modules`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=40;
 
 --
 -- AUTO_INCREMENT de la tabla `people`
 --
 ALTER TABLE `people`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=54;
 
 --
 -- AUTO_INCREMENT de la tabla `personal_access_tokens`
 --
 ALTER TABLE `personal_access_tokens`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT de la tabla `projects`
 --
 ALTER TABLE `projects`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT de la tabla `project_environments`
 --
 ALTER TABLE `project_environments`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=31;
 
 --
 -- AUTO_INCREMENT de la tabla `releases`
 --
 ALTER TABLE `releases`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
 -- AUTO_INCREMENT de la tabla `release_items`
 --
 ALTER TABLE `release_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
 
 --
 -- AUTO_INCREMENT de la tabla `release_item_environment_states`
 --
 ALTER TABLE `release_item_environment_states`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=105;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=108;
+
+--
+-- AUTO_INCREMENT de la tabla `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=41;
 
 --
 -- Restricciones para tablas volcadas
@@ -1330,6 +1383,12 @@ ALTER TABLE `release_item_environment_states`
   ADD CONSTRAINT `release_item_environment_states_project_id_foreign` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`),
   ADD CONSTRAINT `release_item_environment_states_release_item_id_foreign` FOREIGN KEY (`release_item_id`) REFERENCES `release_items` (`id`),
   ADD CONSTRAINT `release_item_environment_states_status_id_foreign` FOREIGN KEY (`status_id`) REFERENCES `catalog_values` (`id`);
+
+--
+-- Filtros para la tabla `users`
+--
+ALTER TABLE `users`
+  ADD CONSTRAINT `users_person_id_foreign` FOREIGN KEY (`person_id`) REFERENCES `people` (`id`) ON DELETE SET NULL;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

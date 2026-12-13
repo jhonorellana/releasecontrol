@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditEvent;
 use App\Models\CatalogValue;
 use App\Models\FollowUp;
+use App\Models\ReleaseItem;
+use App\Services\ProjectAuthorizationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +15,9 @@ use Illuminate\Support\Facades\DB;
 
 class FollowUpController extends Controller
 {
+    public function __construct(protected ProjectAuthorizationService $authz)
+    {
+    }
     public function index(Request $request): JsonResponse
     {
         $query = FollowUp::with(['releaseItem.project', 'releaseItem.module', 'status', 'priority', 'owner', 'contact']);
@@ -46,6 +51,9 @@ class FollowUpController extends Controller
             'notes' => 'nullable|string',
         ]);
 
+        $item = ReleaseItem::with('module')->findOrFail($validated['release_item_id']);
+        $this->authz->ensureCanEditReleaseItem($request->user(), $item);
+
         $followUp = FollowUp::create($validated);
 
         return response()->json($followUp->load(['status', 'priority', 'owner', 'contact']), 201);
@@ -53,7 +61,8 @@ class FollowUpController extends Controller
 
     public function update(Request $request, string $id): JsonResponse
     {
-        $followUp = FollowUp::findOrFail($id);
+        $followUp = FollowUp::with('releaseItem.module')->findOrFail($id);
+        $this->authz->ensureCanEditFollowUp($request->user(), $followUp);
 
         $validated = $request->validate([
             'action' => 'sometimes|required|string|max:500',
@@ -67,7 +76,9 @@ class FollowUpController extends Controller
             'outcome' => 'nullable|string',
         ]);
 
-        DB::transaction(function () use ($followUp, $validated) {
+        $actor = $request->user();
+
+        DB::transaction(function () use ($followUp, $validated, $actor) {
             $oldStatusId = $followUp->status_id;
             $completedStatusId = CatalogValue::where('category', 'follow_up_status')->where('code', 'completed')->value('id');
 
@@ -89,8 +100,8 @@ class FollowUpController extends Controller
                 'context' => [
                     'outcome' => $validated['outcome'] ?? null,
                 ],
-                'actor_person_id' => null,
-                'actor_name' => 'Jhon',
+                'actor_person_id' => $actor->person_id,
+                'actor_name' => $actor->name,
                 'occurred_at' => Carbon::now(),
                 'created_at' => Carbon::now(),
             ]);
@@ -99,9 +110,10 @@ class FollowUpController extends Controller
         return response()->json($followUp->load(['status', 'priority', 'owner', 'contact']));
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(Request $request, string $id): JsonResponse
     {
-        $followUp = FollowUp::findOrFail($id);
+        $followUp = FollowUp::with('releaseItem.module')->findOrFail($id);
+        $this->authz->ensureCanEditFollowUp($request->user(), $followUp);
         $followUp->delete();
 
         return response()->json(['message' => 'Follow-up deleted successfully']);

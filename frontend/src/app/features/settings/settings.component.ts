@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ApiService, Project, Module, Release, ReleaseItem, CatalogValue, Person } from '../../core/services/api.service';
+import { ApiService, Project, Module, Release, ReleaseItem, CatalogValue, Person, UserAccount } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { FilterStateService } from '../../core/services/filter-state.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-settings',
@@ -39,13 +40,17 @@ import { FilterStateService } from '../../core/services/filter-state.service';
           <span>Team Members</span>
           <span class="tab-count">{{ people.length }}</span>
         </button>
+        <button *ngIf="authService.isAdmin()" class="tab-btn" [class.active]="activeTab === 'users'" (click)="selectTab('users')">
+          <span>User Accounts</span>
+          <span class="tab-count">{{ users.length }}</span>
+        </button>
       </div>
 
       <!-- TAB 1: RELEASE UNITS -->
       <div class="tab-content glass-card" *ngIf="activeTab === 'units'">
         <div class="tab-banner">
           <h3>Release Units (Release Items)</h3>
-          <button class="btn btn-action-lg" (click)="openUnitModal()">+ New Release Unit</button>
+          <button *ngIf="authService.canEditAnyProject()" class="btn btn-action-lg" (click)="openUnitModal()">+ New Release Unit</button>
         </div>
 
         <!-- Filter Toolbar -->
@@ -112,8 +117,11 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                 <td>{{ item.owner?.display_name || 'Unassigned' }}</td>
                 <td><a *ngIf="item.jira_url" [href]="item.jira_url" target="_blank" class="jira-link">{{ item.jira_key || 'Jira' }}</a><span *ngIf="!item.jira_url">—</span></td>
                 <td class="actions-cell">
-                  <button class="btn btn-outline btn-sm" (click)="openUnitModal(item)">Edit</button>
-                  <button class="btn btn-danger-sm" (click)="confirmDelete('unit', item.id, item.title)">Delete</button>
+                  <ng-container *ngIf="canEditItem(item); else unitRo">
+                    <button class="btn btn-outline btn-sm" (click)="openUnitModal(item)">Edit</button>
+                    <button class="btn btn-danger-sm" (click)="confirmDelete('unit', item.id, item.title)">Delete</button>
+                  </ng-container>
+                  <ng-template #unitRo><span class="ro-pill">Read-only</span></ng-template>
                 </td>
               </tr>
               <tr *ngIf="processedUnits.length === 0">
@@ -129,8 +137,8 @@ import { FilterStateService } from '../../core/services/filter-state.service';
         <div class="tab-banner">
           <h3>Projects & Modules</h3>
           <div class="banner-actions">
-            <button class="btn btn-action-lg" (click)="openModuleModal()">+ New Module</button>
-            <button class="btn btn-primary" (click)="openProjectModal()">+ New Project</button>
+            <button *ngIf="authService.canEditAnyProject()" class="btn btn-action-lg" (click)="openModuleModal()">+ New Module</button>
+            <button *ngIf="authService.isAdmin()" class="btn btn-primary" (click)="openProjectModal()">+ New Project</button>
           </div>
         </div>
 
@@ -141,11 +149,13 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                 <div class="project-title-row">
                   <span class="project-title">{{ p.name }} ({{ p.code }})</span>
                   <span class="status-badge" [style.color]="p.status?.color || '#10B981'">{{ p.status?.label || 'Active' }}</span>
-                  <span class="owner-pill" *ngIf="p.owner">PO: {{ p.owner.display_name }}</span>
+                  <span class="owner-pill" *ngIf="p.owner">Lead: {{ p.owner.display_name }}</span>
+                  <span class="editors-pill" *ngIf="getAdditionalEditors(p).length > 0">Editors: {{ formatAdditionalEditors(p) }}</span>
+                  <span class="ro-pill" *ngIf="!authService.canEditProject(p)">Read-only</span>
                 </div>
                 <span class="project-desc">{{ p.description }}</span>
               </div>
-              <div class="actions-cell">
+              <div class="actions-cell" *ngIf="authService.isAdmin()">
                 <button class="btn btn-outline btn-sm" (click)="openProjectModal(p)">Edit Project</button>
                 <button class="btn btn-danger-sm" (click)="confirmDelete('project', p.id, p.name)">Delete Project</button>
               </div>
@@ -157,7 +167,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                   <span class="module-name" [title]="m.description || m.name">{{ m.name }}</span>
                   <span class="module-code">Code: {{ m.code }}</span>
                 </div>
-                <div class="actions-cell">
+                <div class="actions-cell" *ngIf="authService.canEditProject(p)">
                   <button class="btn btn-outline btn-sm" (click)="openModuleModal(m)">Edit</button>
                   <button class="btn btn-danger-sm" (click)="confirmDelete('module', m.id, m.name)">Delete</button>
                 </div>
@@ -180,7 +190,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
               </select>
             </div>
           </div>
-          <button class="btn btn-action-lg" (click)="openReleaseModal()">+ New Release Package</button>
+          <button *ngIf="authService.canEditAnyProject()" class="btn btn-action-lg" (click)="openReleaseModal()">+ New Release Package</button>
         </div>
 
         <div class="table-responsive">
@@ -211,8 +221,11 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                 <td>{{ r.owner?.display_name || 'Unassigned' }}</td>
                 <td class="max-w-desc">{{ r.scope || '—' }}</td>
                 <td class="actions-cell">
-                  <button class="btn btn-outline btn-sm" (click)="openReleaseModal(r)">Edit</button>
-                  <button class="btn btn-danger-sm" (click)="confirmDelete('release', r.id, r.name)">Delete</button>
+                  <ng-container *ngIf="authService.canEditProjectId(r.project_id); else relRo">
+                    <button class="btn btn-outline btn-sm" (click)="openReleaseModal(r)">Edit</button>
+                    <button class="btn btn-danger-sm" (click)="confirmDelete('release', r.id, r.name)">Delete</button>
+                  </ng-container>
+                  <ng-template #relRo><span class="ro-pill">Read-only</span></ng-template>
                 </td>
               </tr>
             </tbody>
@@ -224,7 +237,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
       <div class="tab-content glass-card" *ngIf="activeTab === 'catalogs'">
         <div class="tab-banner">
           <h3>Controlled Catalog Values</h3>
-          <button class="btn btn-action-lg" (click)="openCatalogModal()">+ New Catalog Value</button>
+          <button *ngIf="authService.isAdmin()" class="btn btn-action-lg" (click)="openCatalogModal()">+ New Catalog Value</button>
         </div>
 
         <div class="catalog-categories">
@@ -254,8 +267,11 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                   </td>
                   <td>{{ c.sort_order }}</td>
                   <td class="actions-cell">
-                    <button class="btn btn-outline btn-sm" (click)="openCatalogModal(c)">Edit</button>
-                    <button class="btn btn-danger-sm" *ngIf="!c.is_system" (click)="confirmDelete('catalog', c.id, c.label)">Delete</button>
+                    <ng-container *ngIf="authService.isAdmin(); else catRo">
+                      <button class="btn btn-outline btn-sm" (click)="openCatalogModal(c)">Edit</button>
+                      <button class="btn btn-danger-sm" *ngIf="!c.is_system" (click)="confirmDelete('catalog', c.id, c.label)">Delete</button>
+                    </ng-container>
+                    <ng-template #catRo><span class="ro-pill">Read-only</span></ng-template>
                   </td>
                 </tr>
               </tbody>
@@ -268,7 +284,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
       <div class="tab-content glass-card" *ngIf="activeTab === 'people'">
         <div class="tab-banner">
           <h3>Team Members</h3>
-          <button class="btn btn-action-lg" (click)="openPersonModal()">+ Add Team Member</button>
+          <button *ngIf="authService.isAdmin()" class="btn btn-action-lg" (click)="openPersonModal()">+ Add Team Member</button>
         </div>
 
         <div class="table-responsive">
@@ -291,9 +307,72 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                 <td>{{ p.team || '—' }}</td>
                 <td>{{ p.email || '—' }}</td>
                 <td class="actions-cell">
-                  <button class="btn btn-outline btn-sm" (click)="openPersonModal(p)">Edit</button>
-                  <button class="btn btn-danger-sm" (click)="confirmDelete('person', p.id, p.display_name)">Delete</button>
+                  <ng-container *ngIf="authService.isAdmin(); else personRo">
+                    <button class="btn btn-outline btn-sm" (click)="openPersonModal(p)">Edit</button>
+                    <button class="btn btn-danger-sm" (click)="confirmDelete('person', p.id, p.display_name)">Delete</button>
+                  </ng-container>
+                  <ng-template #personRo><span class="ro-pill">Read-only</span></ng-template>
                 </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 6: USER ACCOUNTS (ADMIN ONLY) -->
+      <div class="tab-content glass-card" *ngIf="activeTab === 'users' && authService.isAdmin()">
+        <div class="tab-banner">
+          <div>
+            <h3>User Accounts &amp; Access Control</h3>
+            <p class="sub-hint">Create leader accounts with temporary passwords. Users must set a new password on their first sign-in.</p>
+          </div>
+          <button class="btn btn-action-lg" (click)="openCreateUserModal()">+ New User Account</button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Corporate Email</th>
+                <th>Role</th>
+                <th>Assigned Projects</th>
+                <th>Password</th>
+                <th>Status</th>
+                <th>Last Sign-In</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let u of users">
+                <td class="font-bold">{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td><span class="role-chip" [class]="'chip-' + u.role">{{ authService.getRoleLabel(u.role) }}</span></td>
+                <td>
+                  <span *ngIf="u.role === 'admin'" class="text-muted">All Projects</span>
+                  <span *ngIf="u.role !== 'admin' && u.led_projects && u.led_projects.length > 0">
+                    {{ formatLedProjects(u) }}
+                  </span>
+                  <span *ngIf="u.role !== 'admin' && (!u.led_projects || u.led_projects.length === 0)" class="text-muted">None (Read-only)</span>
+                </td>
+                <td>
+                  <span class="pwd-chip" [class.pwd-pending]="u.must_change_password">
+                    {{ u.must_change_password ? 'Temp Pending' : 'Set' }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-chip" [class.chip-inactive]="!u.is_active">
+                    {{ u.is_active ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>{{ u.last_login_at ? (u.last_login_at | date:'yyyy-MM-dd HH:mm') : 'Never' }}</td>
+                <td class="actions-cell">
+                  <button class="btn btn-outline btn-sm" (click)="openEditUserModal(u)">Edit</button>
+                  <button class="btn btn-outline btn-sm" (click)="openResetPasswordModal(u)">Reset Password</button>
+                </td>
+              </tr>
+              <tr *ngIf="users.length === 0">
+                <td colspan="8" class="empty-table-cell">No user accounts registered yet.</td>
               </tr>
             </tbody>
           </table>
@@ -322,7 +401,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
               <div class="form-group col">
                 <label>Module <span class="required-star">*</span></label>
                 <select class="form-control" [(ngModel)]="unitForm.module_id" (change)="onUnitModuleChange()">
-                  <option *ngFor="let m of modulesList" [ngValue]="m.id">{{ m.name }} ({{ m.project?.name || 'Project ' + m.project_id }})</option>
+                  <option *ngFor="let m of editableModules" [ngValue]="m.id">{{ m.name }} ({{ m.project?.name || 'Project ' + m.project_id }})</option>
                 </select>
               </div>
               <div class="form-group col">
@@ -394,11 +473,33 @@ import { FilterStateService } from '../../core/services/filter-state.service';
             </div>
 
             <div class="form-group">
-              <label>Project Owner / PO</label>
+              <label>Primary Project Lead / PO</label>
               <select class="form-control" [(ngModel)]="projectForm.owner_person_id">
                 <option [ngValue]="null">Unassigned</option>
                 <option *ngFor="let p of people" [ngValue]="p.id">{{ p.display_name }} ({{ p.role_title }})</option>
               </select>
+            </div>
+
+            <div class="form-group">
+              <label>Additional Project Editors — {{ projectForm.editor_person_ids.length }} selected</label>
+              <div class="editors-checklist">
+                <button
+                  type="button"
+                  class="editor-check-btn"
+                  [class.selected]="isProjectEditorSelected(p.id)"
+                  *ngFor="let p of people"
+                  (click)="toggleProjectEditor(p.id)"
+                >
+                  <span class="custom-check" [class.checked]="isProjectEditorSelected(p.id)">
+                    <svg *ngIf="isProjectEditorSelected(p.id)" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="editor-label">
+                    <span class="editor-name">{{ p.display_name }}</span>
+                    <small class="editor-role" *ngIf="p.role_title">({{ p.role_title }})</small>
+                  </span>
+                </button>
+              </div>
+              <small class="sub-hint">Click any member to select or unselect. Selected members with a Project Lead account can edit this project's modules, releases, matrix, activations, and action items.</small>
             </div>
 
             <div class="form-group">
@@ -424,7 +525,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
             <div class="form-group">
               <label>Project <span class="required-star">*</span></label>
               <select class="form-control" [(ngModel)]="moduleForm.project_id">
-                <option *ngFor="let p of projects" [ngValue]="p.id">{{ p.name }}</option>
+                <option *ngFor="let p of editableProjects" [ngValue]="p.id">{{ p.name }}</option>
               </select>
             </div>
             <div class="form-group">
@@ -459,7 +560,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
               <div class="form-group col">
                 <label>Project <span class="required-star">*</span></label>
                 <select class="form-control" [(ngModel)]="releaseForm.project_id">
-                  <option *ngFor="let p of projects" [ngValue]="p.id">{{ p.name }}</option>
+                  <option *ngFor="let p of editableProjects" [ngValue]="p.id">{{ p.name }}</option>
                 </select>
               </div>
               <div class="form-group col">
@@ -582,6 +683,91 @@ import { FilterStateService } from '../../core/services/filter-state.service';
           <div class="modal-footer">
             <button class="btn btn-outline" (click)="showPersonModal = false">Cancel</button>
             <button class="btn btn-primary" (click)="savePerson()">Save Person</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Account Create / Edit Modal -->
+      <div class="modal-overlay" *ngIf="showUserModal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>{{ editingUserId ? 'Edit User Account' : 'New User Account' }}</h3>
+            <button class="close-btn" (click)="showUserModal = false">×</button>
+          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label>Link to Team Member (People)</label>
+              <select class="form-control" [(ngModel)]="userForm.person_id" (change)="onUserPersonSelect()">
+                <option [ngValue]="null">— Create new Team Member automatically —</option>
+                <option *ngFor="let p of availablePeopleForUser" [ngValue]="p.id">{{ p.display_name }} ({{ p.email || 'No email' }})</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col">
+                <label>Display Name <span class="required-star">*</span></label>
+                <input type="text" class="form-control" [(ngModel)]="userForm.name" placeholder="e.g. Ximena">
+              </div>
+              <div class="form-group col">
+                <label>Role <span class="required-star">*</span></label>
+                <select class="form-control" [(ngModel)]="userForm.role">
+                  <option value="lead">Project Lead</option>
+                  <option value="admin">Admin</option>
+                  <option value="viewer">Viewer (Read-only)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Corporate Email <span class="required-star">*</span></label>
+              <input type="email" class="form-control" [(ngModel)]="userForm.email" placeholder="name@paymentevolution.com">
+            </div>
+
+            <div class="form-group" *ngIf="!editingUserId">
+              <label>Temporary Password (min 8 chars) <span class="required-star">*</span></label>
+              <div class="pwd-row">
+                <input type="text" class="form-control" [(ngModel)]="userForm.temporary_password">
+                <button type="button" class="btn btn-outline btn-sm" (click)="generateTempPassword('create')">Generate</button>
+                <button type="button" class="btn btn-outline btn-sm" (click)="copyToClipboard(userForm.temporary_password)">Copy</button>
+              </div>
+              <small class="sub-hint">Share this temporary password with the leader. They will be forced to change it on first sign-in.</small>
+            </div>
+
+            <div class="form-group" *ngIf="editingUserId">
+              <label class="checkbox-inline">
+                <input type="checkbox" [(ngModel)]="userForm.is_active">
+                <span>Account Active (uncheck to revoke access)</span>
+              </label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline" (click)="showUserModal = false">Cancel</button>
+            <button class="btn btn-primary" (click)="saveUser()">{{ editingUserId ? 'Save Changes' : 'Create Account' }}</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reset Password Modal -->
+      <div class="modal-overlay" *ngIf="showResetPasswordModal && resetPasswordTarget">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>Reset Password — {{ resetPasswordTarget.name }}</h3>
+            <button class="close-btn" (click)="showResetPasswordModal = false">×</button>
+          </div>
+          <div class="modal-body">
+            <p class="sub-hint">Set a new temporary password for <strong>{{ resetPasswordTarget.email }}</strong>. Existing sessions will be signed out immediately.</p>
+            <div class="form-group">
+              <label>New Temporary Password (min 8 chars) <span class="required-star">*</span></label>
+              <div class="pwd-row">
+                <input type="text" class="form-control" [(ngModel)]="resetTempPassword">
+                <button type="button" class="btn btn-outline btn-sm" (click)="generateTempPassword('reset')">Generate</button>
+                <button type="button" class="btn btn-outline btn-sm" (click)="copyToClipboard(resetTempPassword)">Copy</button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline" (click)="showResetPasswordModal = false">Cancel</button>
+            <button class="btn btn-primary" (click)="submitResetPassword()">Reset Password</button>
           </div>
         </div>
       </div>
@@ -712,10 +898,33 @@ import { FilterStateService } from '../../core/services/filter-state.service';
     .modal-header h3 { font-size: 1.1rem; color: #FFF; }
     .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; }
+    .ro-pill { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; background: rgba(148, 163, 184, 0.15); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .sub-hint { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; display: block; }
+    .pwd-row { display: flex; gap: 0.5rem; align-items: center; }
+    .pwd-row .form-control { flex: 1; }
+    .checkbox-inline { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+    .role-chip, .pwd-chip, .status-chip { font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 999px; display: inline-block; }
+    .chip-admin { background: rgba(99, 102, 241, 0.2); color: #A5B4FC; }
+    .chip-lead { background: rgba(16, 185, 129, 0.2); color: #6EE7B7; }
+    .chip-viewer { background: rgba(148, 163, 184, 0.2); color: #CBD5E1; }
+    .pwd-chip { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; }
+    .pwd-pending { background: rgba(245, 158, 11, 0.2); color: #FCD34D; }
+    .status-chip { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; }
+    .chip-inactive { background: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+    .editors-pill { font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(99, 102, 241, 0.15); color: #A5B4FC; border: 1px solid rgba(99, 102, 241, 0.3); }
+    .editors-checklist { max-height: 170px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.4rem; padding: 0.5rem; border-radius: 8px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--bg-surface-border); }
+    .editor-check-btn { display: flex; align-items: center; gap: 0.5rem; width: 100%; text-align: left; padding: 0.4rem 0.55rem; border-radius: 6px; background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--text-main); cursor: pointer; font-size: 0.8rem; }
+    .editor-check-btn:hover { background: rgba(99, 102, 241, 0.14); border-color: rgba(99, 102, 241, 0.4); }
+    .editor-check-btn.selected { background: rgba(99, 102, 241, 0.22); border-color: #6366F1; }
+    .custom-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #64748B; background: #0F172A; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .custom-check.checked { background: #6366F1; border-color: #6366F1; }
+    .editor-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem; line-height: 1.2; }
+    .editor-name { font-weight: 600; color: #FFF; }
+    .editor-role { color: var(--text-muted); font-size: 0.7rem; }
   `]
 })
 export class SettingsComponent implements OnInit {
-  activeTab: 'units' | 'projects' | 'releases' | 'catalogs' | 'people' = 'projects';
+  activeTab: 'units' | 'projects' | 'releases' | 'catalogs' | 'people' | 'users' = 'projects';
   releaseFilterProject: string = 'all';
 
   // Release Units tab filter state
@@ -729,6 +938,7 @@ export class SettingsComponent implements OnInit {
   modulesList: Module[] = [];
   releases: Release[] = [];
   people: Person[] = [];
+  users: UserAccount[] = [];
   catalogMap: { [key: string]: CatalogValue[] } = {};
 
   // Modals state
@@ -738,7 +948,7 @@ export class SettingsComponent implements OnInit {
 
   showProjectModal = false;
   editingProjectId: number | null = null;
-  projectForm = { name: '', code: '', description: '', status_id: 0, owner_person_id: null as number | null };
+  projectForm = { name: '', code: '', description: '', status_id: 0, owner_person_id: null as number | null, editor_person_ids: [] as number[] };
 
   showModuleModal = false;
   editingModuleId: number | null = null;
@@ -766,10 +976,26 @@ export class SettingsComponent implements OnInit {
   editingPersonId: number | null = null;
   personForm = { display_name: '', role_title: '', team: '', email: '' };
 
+  showUserModal = false;
+  editingUserId: number | null = null;
+  userForm = {
+    person_id: null as number | null,
+    name: '',
+    email: '',
+    role: 'lead' as 'admin' | 'lead' | 'viewer',
+    temporary_password: '',
+    is_active: true
+  };
+
+  showResetPasswordModal = false;
+  resetPasswordTarget: UserAccount | null = null;
+  resetTempPassword = '';
+
   constructor(
     private apiService: ApiService,
     private toastService: ToastService,
-    private filterStateService: FilterStateService
+    private filterStateService: FilterStateService,
+    public authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -779,7 +1005,7 @@ export class SettingsComponent implements OnInit {
 
   restoreFilterState(): void {
     const saved = this.filterStateService.getSettingsState();
-    this.activeTab = saved.activeTab || 'projects';
+    this.activeTab = (saved.activeTab === 'users' && !this.authService.isAdmin()) ? 'projects' : (saved.activeTab || 'projects');
     this.releaseFilterProject = saved.releaseFilterProject || 'all';
     this.releaseSortColumn = saved.releaseSortColumn || 'id';
     this.releaseSortDirection = saved.releaseSortDirection || 'asc';
@@ -806,7 +1032,7 @@ export class SettingsComponent implements OnInit {
     });
   }
 
-  selectTab(tab: 'projects' | 'releases' | 'units' | 'catalogs' | 'people'): void {
+  selectTab(tab: 'projects' | 'releases' | 'units' | 'catalogs' | 'people' | 'users'): void {
     this.activeTab = tab;
     this.saveFilterState();
   }
@@ -876,6 +1102,35 @@ export class SettingsComponent implements OnInit {
     this.apiService.getReleases().subscribe(res => this.releases = res);
     this.apiService.getPeople().subscribe(res => this.people = res);
     this.apiService.getCatalogs().subscribe(res => this.catalogMap = res.catalogs || {});
+    if (this.authService.isAdmin()) {
+      this.apiService.getUsers().subscribe(res => this.users = res);
+    }
+  }
+
+  get editableProjects(): Project[] {
+    return this.projects.filter(p => this.authService.canEditProject(p));
+  }
+
+  get editableModules(): Module[] {
+    return this.modulesList.filter(m => this.authService.canEditProjectId(m.project_id));
+  }
+
+  canEditItem(item: ReleaseItem): boolean {
+    const projectId = item.project?.id || item.module?.project_id;
+    return this.authService.canEditProjectId(projectId);
+  }
+
+  get availablePeopleForUser(): Person[] {
+    const usedIds = new Set(
+      this.users
+        .filter(u => u.id !== this.editingUserId && u.person_id !== null)
+        .map(u => Number(u.person_id))
+    );
+    return this.people.filter(p => !usedIds.has(Number(p.id)));
+  }
+
+  formatLedProjects(u: UserAccount): string {
+    return (u.led_projects || []).map(p => p.name).join(', ');
   }
 
   get filteredUnitModules(): Module[] {
@@ -1015,7 +1270,7 @@ export class SettingsComponent implements OnInit {
       this.unitForm = {
         title: '',
         description: '',
-        module_id: this.modulesList[0]?.id || 0,
+        module_id: this.editableModules[0]?.id || 0,
         release_id: this.releases[0]?.id || 0,
         item_type_id: this.catalogMap['release_item_type']?.[0]?.id || 0,
         priority_id: this.catalogMap['priority']?.[0]?.id || 0,
@@ -1054,6 +1309,27 @@ export class SettingsComponent implements OnInit {
   }
 
   // --- PROJECT CRUD ---
+  getAdditionalEditors(p: Project): Person[] {
+    return (p.editors || []).filter(e => Number(e.id) !== Number(p.owner_person_id));
+  }
+
+  formatAdditionalEditors(p: Project): string {
+    return this.getAdditionalEditors(p).map(e => e.display_name).join(', ');
+  }
+
+  isProjectEditorSelected(personId: number): boolean {
+    return this.projectForm.editor_person_ids.includes(Number(personId));
+  }
+
+  toggleProjectEditor(personId: number): void {
+    const id = Number(personId);
+    if (this.projectForm.editor_person_ids.includes(id)) {
+      this.projectForm.editor_person_ids = this.projectForm.editor_person_ids.filter(x => x !== id);
+    } else {
+      this.projectForm.editor_person_ids = [...this.projectForm.editor_person_ids, id];
+    }
+  }
+
   openProjectModal(p?: Project): void {
     if (p) {
       this.editingProjectId = p.id;
@@ -1062,7 +1338,8 @@ export class SettingsComponent implements OnInit {
         code: p.code,
         description: p.description || '',
         status_id: p.status_id,
-        owner_person_id: p.owner_person_id || null
+        owner_person_id: p.owner_person_id || null,
+        editor_person_ids: (p.editors || []).map(e => Number(e.id))
       };
     } else {
       this.editingProjectId = null;
@@ -1071,24 +1348,46 @@ export class SettingsComponent implements OnInit {
         code: '',
         description: '',
         status_id: this.catalogMap['project_status']?.[0]?.id || 0,
-        owner_person_id: this.people[0]?.id || null
+        owner_person_id: this.people[0]?.id || null,
+        editor_person_ids: []
       };
     }
     this.showProjectModal = true;
   }
 
   saveProject(): void {
+    const payload = {
+      ...this.projectForm,
+      status_id: Number(this.projectForm.status_id),
+      owner_person_id: this.projectForm.owner_person_id ? Number(this.projectForm.owner_person_id) : null,
+      editor_person_ids: (this.projectForm.editor_person_ids || []).map(id => Number(id))
+    };
+
     if (this.editingProjectId) {
-      this.apiService.updateProject(this.editingProjectId, this.projectForm).subscribe(() => {
-        this.showProjectModal = false;
-        this.toastService.success('Project updated successfully!');
-        this.loadAllData();
+      this.apiService.updateProject(this.editingProjectId, payload).subscribe({
+        next: () => {
+          this.showProjectModal = false;
+          this.toastService.success('Project updated successfully!');
+          this.authService.refreshMe().subscribe();
+          this.loadAllData();
+        },
+        error: (err) => {
+          const firstErr = err.error?.errors ? Object.values(err.error.errors)[0] : null;
+          this.toastService.error(Array.isArray(firstErr) ? String(firstErr[0]) : (err.error?.message || 'Failed to update project.'));
+        }
       });
     } else {
-      this.apiService.createProject(this.projectForm).subscribe(() => {
-        this.showProjectModal = false;
-        this.toastService.success('New Project created successfully!');
-        this.loadAllData();
+      this.apiService.createProject(payload).subscribe({
+        next: () => {
+          this.showProjectModal = false;
+          this.toastService.success('New Project created successfully!');
+          this.authService.refreshMe().subscribe();
+          this.loadAllData();
+        },
+        error: (err) => {
+          const firstErr = err.error?.errors ? Object.values(err.error.errors)[0] : null;
+          this.toastService.error(Array.isArray(firstErr) ? String(firstErr[0]) : (err.error?.message || 'Failed to create project.'));
+        }
       });
     }
   }
@@ -1100,7 +1399,7 @@ export class SettingsComponent implements OnInit {
       this.moduleForm = { project_id: m.project_id, name: m.name, code: m.code, description: m.description || '' };
     } else {
       this.editingModuleId = null;
-      this.moduleForm = { project_id: this.projects[0]?.id || 1, name: '', code: '', description: '' };
+      this.moduleForm = { project_id: this.editableProjects[0]?.id || 0, name: '', code: '', description: '' };
     }
     this.showModuleModal = true;
   }
@@ -1152,7 +1451,7 @@ export class SettingsComponent implements OnInit {
     } else {
       this.editingReleaseId = null;
       this.releaseForm = {
-        project_id: this.projects[0]?.id || 1,
+        project_id: this.editableProjects[0]?.id || 0,
         name: '',
         code: '',
         status_id: this.catalogMap['release_status']?.[0]?.id || 0,
@@ -1308,5 +1607,135 @@ export class SettingsComponent implements OnInit {
         this.loadAllData();
       });
     }
+  }
+
+  // --- USER ACCOUNTS CRUD (ADMIN ONLY) ---
+  generateTempPassword(target: 'create' | 'reset'): void {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$';
+    let pwd = '';
+    for (let i = 0; i < 12; i++) {
+      pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    if (target === 'create') {
+      this.userForm.temporary_password = pwd;
+    } else {
+      this.resetTempPassword = pwd;
+    }
+  }
+
+  copyToClipboard(text: string): void {
+    if (!text) return;
+    navigator.clipboard?.writeText(text).then(() => {
+      this.toastService.info('Temporary password copied to clipboard.');
+    });
+  }
+
+  onUserPersonSelect(): void {
+    if (!this.userForm.person_id) return;
+    const person = this.people.find(p => Number(p.id) === Number(this.userForm.person_id));
+    if (person) {
+      if (!this.userForm.name) this.userForm.name = person.display_name;
+      if (person.email) this.userForm.email = person.email;
+    }
+  }
+
+  openCreateUserModal(): void {
+    this.editingUserId = null;
+    this.userForm = {
+      person_id: null,
+      name: '',
+      email: '',
+      role: 'lead',
+      temporary_password: '',
+      is_active: true
+    };
+    this.generateTempPassword('create');
+    this.showUserModal = true;
+  }
+
+  openEditUserModal(u: UserAccount): void {
+    this.editingUserId = u.id;
+    this.userForm = {
+      person_id: u.person_id,
+      name: u.name,
+      email: u.email,
+      role: u.role,
+      temporary_password: '',
+      is_active: u.is_active
+    };
+    this.showUserModal = true;
+  }
+
+  saveUser(): void {
+    if (!this.userForm.email.trim() || !this.userForm.name.trim()) {
+      this.toastService.error('Name and corporate email are required.');
+      return;
+    }
+
+    if (this.editingUserId) {
+      const payload = {
+        person_id: this.userForm.person_id,
+        name: this.userForm.name.trim(),
+        email: this.userForm.email.trim(),
+        role: this.userForm.role,
+        is_active: this.userForm.is_active
+      };
+      this.apiService.updateUser(this.editingUserId, payload).subscribe({
+        next: () => {
+          this.showUserModal = false;
+          this.toastService.success('User account updated successfully!');
+          this.loadAllData();
+        },
+        error: (err) => {
+          this.toastService.error(err.error?.message || 'Failed to update user account.');
+        }
+      });
+    } else {
+      if (this.userForm.temporary_password.length < 8) {
+        this.toastService.error('Temporary password must be at least 8 characters.');
+        return;
+      }
+      this.apiService.createUser({
+        person_id: this.userForm.person_id,
+        name: this.userForm.name.trim(),
+        email: this.userForm.email.trim(),
+        role: this.userForm.role,
+        temporary_password: this.userForm.temporary_password,
+        is_active: true
+      }).subscribe({
+        next: () => {
+          this.showUserModal = false;
+          this.toastService.success('User account created with temporary password!');
+          this.loadAllData();
+        },
+        error: (err) => {
+          const firstErr = err.error?.errors ? Object.values(err.error.errors)[0] : null;
+          this.toastService.error(Array.isArray(firstErr) ? String(firstErr[0]) : (err.error?.message || 'Failed to create user account.'));
+        }
+      });
+    }
+  }
+
+  openResetPasswordModal(u: UserAccount): void {
+    this.resetPasswordTarget = u;
+    this.generateTempPassword('reset');
+    this.showResetPasswordModal = true;
+  }
+
+  submitResetPassword(): void {
+    if (!this.resetPasswordTarget || this.resetTempPassword.length < 8) {
+      this.toastService.error('Temporary password must be at least 8 characters.');
+      return;
+    }
+    this.apiService.resetUserPassword(this.resetPasswordTarget.id, this.resetTempPassword).subscribe({
+      next: () => {
+        this.showResetPasswordModal = false;
+        this.toastService.success(`Temporary password reset for ${this.resetPasswordTarget?.name}.`);
+        this.loadAllData();
+      },
+      error: (err) => {
+        this.toastService.error(err.error?.message || 'Failed to reset password.');
+      }
+    });
   }
 }

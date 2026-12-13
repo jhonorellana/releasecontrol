@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, ReleaseItem, CatalogValue, Person, Project } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { FilterStateService } from '../../core/services/filter-state.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-matrix',
@@ -30,6 +31,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
             <label class="filter-label">Project:</label>
             <select class="filter-select" [(ngModel)]="filterProject" (change)="onProjectFilterChange()">
               <option value="all">All Projects</option>
+              <option value="mine" *ngIf="authService.isLead()">My Projects</option>
               <option *ngFor="let p of projectsList" [value]="p.name">{{ p.name }}</option>
             </select>
           </div>
@@ -84,11 +86,19 @@ import { FilterStateService } from '../../core/services/filter-state.service';
               <tr *ngFor="let item of processedItems">
                 <td><span class="action-id">#{{ item.id }}</span></td>
                 <td>
-                  <div class="item-title" [title]="item.description || item.title">{{ item.title }}</div>
+                  <div class="item-title" [title]="item.description || item.title">
+                    {{ item.title }}
+                    <span class="ro-pill" *ngIf="!canEditItem(item)">Read-only</span>
+                  </div>
                   <div class="item-sub" [title]="item.module?.description || item.module?.name">{{ item.module?.name }}</div>
                 </td>
                 <td *ngFor="let envCode of ['MOJA', 'TATU', 'SITA', 'PROD']">
-                  <div class="state-cell" (click)="openPromotionModal(item, envCode)" title="Click to update {{ envCode }} status">
+                  <div
+                    class="state-cell"
+                    [class.readonly-cell]="!canEditItem(item)"
+                    (click)="canEditItem(item) && openPromotionModal(item, envCode)"
+                    [title]="canEditItem(item) ? 'Click to update ' + envCode + ' status' : 'Read-only: managed by another Project Lead'"
+                  >
                     <div class="status-indicator">
                       <span class="status-dot" [style.background-color]="getEnvStateColor(item, envCode)"></span>
                       <span class="state-text" [style.color]="getEnvStateColor(item, envCode)">
@@ -105,15 +115,16 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                     <div *ngIf="getActionPoints(item).length > 0" class="action-rows-list">
                       <div *ngFor="let ap of getActionPoints(item)" class="action-row-grid">
                         <div
-                          class="action-point-item clickable-action"
+                          class="action-point-item"
+                          [class.clickable-action]="canEditItem(item)"
                           [class.is-blocker]="ap.isBlocker"
-                          (click)="openEditActionModal(item, ap)"
-                          title="Click to edit Action Item: {{ ap.text }}"
+                          (click)="canEditItem(item) && openEditActionModal(item, ap)"
+                          [title]="canEditItem(item) ? 'Click to edit Action Item: ' + ap.text : ap.text"
                         >
                           <span class="action-bullet" [style.color]="ap.priorityColor">•</span>
                           <span class="blocker-tag" *ngIf="ap.isBlocker">BLOCKER</span>
                           <span class="action-text action-link" [style.color]="ap.isBlocker ? '#FCA5A5' : ap.priorityColor">{{ ap.text }}</span>
-                          <svg class="edit-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                          <svg *ngIf="canEditItem(item)" class="edit-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                         </div>
                         <div class="action-owner-col">
                           <span class="action-owner" *ngIf="ap.ownerName">({{ ap.ownerName }})</span>
@@ -124,7 +135,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                       </div>
                     </div>
 
-                    <button class="btn-add-action" (click)="openNewActionModal(item)" title="Add new action point for {{ item.title }}">
+                    <button *ngIf="canEditItem(item)" class="btn-add-action" (click)="openNewActionModal(item)" title="Add new action point for {{ item.title }}">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                       <span>Add Action</span>
                     </button>
@@ -369,6 +380,9 @@ import { FilterStateService } from '../../core/services/filter-state.service';
     .close-btn { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
     .modal-item-title { font-weight: 600; color: var(--accent-primary); margin-bottom: 1.25rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; }
+    .readonly-cell { cursor: default !important; opacity: 0.88; }
+    .readonly-cell:hover { transform: none !important; border-color: transparent !important; }
+    .ro-pill { margin-left: 0.4rem; font-size: 0.65rem; font-weight: 600; padding: 0.1rem 0.45rem; border-radius: 999px; background: rgba(148, 163, 184, 0.16); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.3); vertical-align: middle; }
   `]
 })
 export class MatrixComponent implements OnInit {
@@ -416,8 +430,14 @@ export class MatrixComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     private toastService: ToastService,
-    private filterStateService: FilterStateService
+    private filterStateService: FilterStateService,
+    public authService: AuthService
   ) {}
+
+  canEditItem(item: ReleaseItem): boolean {
+    const projectId = item.project?.id || item.module?.project_id;
+    return this.authService.canEditProjectId(projectId);
+  }
 
   ngOnInit(): void {
     this.restoreFilterState();
@@ -533,7 +553,9 @@ export class MatrixComponent implements OnInit {
       );
     }
 
-    if (this.filterProject !== 'all') {
+    if (this.filterProject === 'mine') {
+      list = list.filter(i => this.canEditItem(i));
+    } else if (this.filterProject !== 'all') {
       list = list.filter(i => i.project?.name === this.filterProject);
     }
 

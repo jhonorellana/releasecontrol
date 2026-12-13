@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ApiService, FollowUp, ReleaseItem, CatalogValue, Person, Project } from '../../core/services/api.service';
 import { ToastService } from '../../core/services/toast.service';
 import { FilterStateService } from '../../core/services/filter-state.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-follow-ups',
@@ -17,7 +18,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
           <h1 class="page-title">Action Items & Follow-ups</h1>
           <p class="page-subtitle">Track, assign, and manage critical operational follow-ups and release blockers across all release units.</p>
         </div>
-        <button class="btn btn-action-lg" (click)="openCreateModal()">
+        <button *ngIf="authService.canEditAnyProject()" class="btn btn-action-lg" (click)="openCreateModal()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>+ New Action Point</span>
         </button>
@@ -35,6 +36,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
             <label class="filter-label">Project:</label>
             <select class="filter-select" [(ngModel)]="filterProject" (change)="onFilterChange()">
               <option value="all">All Projects</option>
+              <option value="mine" *ngIf="authService.isLead()">My Projects</option>
               <option *ngFor="let p of projectsList" [value]="p.name">{{ p.name }}</option>
             </select>
           </div>
@@ -137,13 +139,14 @@ import { FilterStateService } from '../../core/services/filter-state.service';
                   {{ f.due_date ? f.due_date : '—' }}
                 </td>
                 <td>
-                  <button class="btn btn-action" (click)="openEditModal(f)">
+                  <button *ngIf="canEditFollowUp(f)" class="btn btn-action" (click)="openEditModal(f)">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                       <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                     </svg>
                     <span>Update</span>
                   </button>
+                  <span *ngIf="!canEditFollowUp(f)" class="ro-pill">Read-only</span>
                 </td>
               </tr>
               <tr *ngIf="processedFollowUps.length === 0">
@@ -165,7 +168,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
             <div class="form-group">
               <label>Release Unit <span class="required-star">*</span></label>
               <select class="form-control" [(ngModel)]="createForm.release_item_id">
-                <option *ngFor="let item of releaseItems" [ngValue]="item.id">{{ item.title }}</option>
+                <option *ngFor="let item of editableReleaseItems" [ngValue]="item.id">{{ item.title }}</option>
               </select>
             </div>
 
@@ -276,6 +279,7 @@ import { FilterStateService } from '../../core/services/filter-state.service';
     .header-banner { display: flex; justify-content: space-between; align-items: flex-start; }
     .page-title { font-size: 1.75rem; font-weight: 700; color: #FFF; }
     .page-subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem; }
+    .ro-pill { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.55rem; border-radius: 999px; background: rgba(148, 163, 184, 0.15); color: #94A3B8; border: 1px solid rgba(148, 163, 184, 0.3); }
     .required-star { color: #EF4444; font-weight: bold; margin-left: 0.15rem; }
 
     .btn-action-lg {
@@ -399,8 +403,18 @@ export class FollowUpsComponent implements OnInit {
   constructor(
     private apiService: ApiService,
     private toastService: ToastService,
-    private filterStateService: FilterStateService
+    private filterStateService: FilterStateService,
+    public authService: AuthService
   ) {}
+
+  canEditFollowUp(f: FollowUp): boolean {
+    const projectId = f.release_item?.project?.id || f.release_item?.module?.project_id;
+    return this.authService.canEditProjectId(projectId);
+  }
+
+  get editableReleaseItems(): ReleaseItem[] {
+    return this.releaseItems.filter(i => this.authService.canEditProjectId(i.project?.id || i.module?.project_id));
+  }
 
   ngOnInit(): void {
     this.restoreFilterState();
@@ -492,7 +506,9 @@ export class FollowUpsComponent implements OnInit {
       );
     }
 
-    if (this.filterProject !== 'all') {
+    if (this.filterProject === 'mine') {
+      list = list.filter(f => this.canEditFollowUp(f));
+    } else if (this.filterProject !== 'all') {
       list = list.filter(f => f.release_item?.project?.name === this.filterProject);
     }
 
@@ -621,11 +637,11 @@ export class FollowUpsComponent implements OnInit {
     const defaultDueDate = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
 
     this.createForm = {
-      release_item_id: this.releaseItems[0]?.id || 0,
+      release_item_id: this.editableReleaseItems[0]?.id || 0,
       action: '',
       status_id: defaultStatus,
       priority_id: defaultPriority,
-      owner_person_id: 1,
+      owner_person_id: this.authService.currentUser?.person_id || null,
       contact_person_id: null,
       due_date: defaultDueDate,
       is_blocker: false,

@@ -6,10 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditEvent;
 use App\Models\CatalogValue;
 use App\Models\ClientActivation;
+use App\Models\Module;
 use App\Models\ProjectEnvironment;
+use App\Models\Release;
 use App\Models\ReleaseItem;
 use App\Models\ReleaseItemEnvironmentState;
 use App\Services\HealthCalculatorService;
+use App\Services\ProjectAuthorizationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,10 +21,14 @@ use Illuminate\Support\Facades\DB;
 class ReleaseItemController extends Controller
 {
     protected HealthCalculatorService $healthCalculator;
+    protected ProjectAuthorizationService $authz;
 
-    public function __construct(HealthCalculatorService $healthCalculator)
-    {
+    public function __construct(
+        HealthCalculatorService $healthCalculator,
+        ProjectAuthorizationService $authz
+    ) {
         $this->healthCalculator = $healthCalculator;
+        $this->authz = $authz;
     }
 
     public function index(Request $request): JsonResponse
@@ -105,11 +112,24 @@ class ReleaseItemController extends Controller
             'target_date' => 'nullable|date',
         ]);
 
+        $module = Module::findOrFail($validated['module_id']);
+        $release = Release::findOrFail($validated['release_id']);
+
+        if ((int) $module->project_id !== (int) $release->project_id) {
+            return response()->json([
+                'message' => 'The selected release and module must belong to the same project.',
+            ], 422);
+        }
+
+        $this->authz->ensureCanEditProjectId($request->user(), (int) $module->project_id);
+
         if (!isset($validated['status_id'])) {
             $validated['status_id'] = CatalogValue::where('category', 'release_item_status')->where('code', 'in_progress')->value('id');
         }
 
-        $item = DB::transaction(function () use ($validated) {
+        $actor = $request->user();
+
+        $item = DB::transaction(function () use ($validated, $actor) {
             $newItem = ReleaseItem::create($validated);
 
             $notReachedStatusId = CatalogValue::where('category', 'environment_state')->where('code', 'not_reached')->value('id');
@@ -148,7 +168,8 @@ class ReleaseItemController extends Controller
                 'entity_id' => $newItem->id,
                 'event_type' => 'item_created',
                 'changes' => ['title' => $newItem->title],
-                'actor_name' => 'Jhon',
+                'actor_person_id' => $actor->person_id,
+                'actor_name' => $actor->name,
                 'occurred_at' => $now,
                 'created_at' => $now,
             ]);
@@ -164,7 +185,8 @@ class ReleaseItemController extends Controller
 
     public function update(Request $request, string $id): JsonResponse
     {
-        $item = ReleaseItem::findOrFail($id);
+        $item = ReleaseItem::with('module')->findOrFail($id);
+        $this->authz->ensureCanEditReleaseItem($request->user(), $item);
 
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:200',
@@ -180,6 +202,19 @@ class ReleaseItemController extends Controller
             'target_date' => 'nullable|date',
         ]);
 
+        $targetModule = isset($validated['module_id']) ? Module::findOrFail($validated['module_id']) : $item->module;
+        $targetRelease = isset($validated['release_id']) ? Release::findOrFail($validated['release_id']) : $item->release;
+
+        if ($targetModule && $targetRelease && (int) $targetModule->project_id !== (int) $targetRelease->project_id) {
+            return response()->json([
+                'message' => 'The selected release and module must belong to the same project.',
+            ], 422);
+        }
+
+        if ($targetModule) {
+            $this->authz->ensureCanEditProjectId($request->user(), (int) $targetModule->project_id);
+        }
+
         $item->update($validated);
 
         return response()->json($item->load([
@@ -187,9 +222,10 @@ class ReleaseItemController extends Controller
         ]));
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(Request $request, string $id): JsonResponse
     {
-        $item = ReleaseItem::findOrFail($id);
+        $item = ReleaseItem::with('module')->findOrFail($id);
+        $this->authz->ensureCanEditReleaseItem($request->user(), $item);
         $item->delete();
 
         return response()->json(['message' => 'Release unit deleted successfully']);

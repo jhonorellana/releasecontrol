@@ -29,7 +29,7 @@ export interface FollowUpFilterState {
 }
 
 export interface SettingsFilterState {
-  activeTab: 'projects' | 'releases' | 'units' | 'catalogs' | 'people';
+  activeTab: 'projects' | 'releases' | 'units' | 'catalogs' | 'people' | 'users';
   releaseFilterProject: string;
   releaseSortColumn: string;
   releaseSortDirection: 'asc' | 'desc';
